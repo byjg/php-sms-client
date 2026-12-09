@@ -144,9 +144,9 @@ class CustomSmsProvider extends ProviderBase
         ];
 
         // Make HTTP request to your SMS API
-        $response = $this->sendHttpRequest(/* ... */);
+        $response = $this->sendHttpRequest(/* ... */);  // a ResponseInterface
 
-        return json_decode($response, true);
+        return json_decode($response->getBody()->getContents(), true);
     }
 }
 ```
@@ -235,7 +235,9 @@ class AcmeProvider extends ProviderBase
 Once you've created your provider, register it with the `ProviderFactory`:
 
 ```php
+use ByJG\SmsClient\Message;
 use ByJG\SmsClient\Provider\ProviderFactory;
+use ByJG\Util\Uri;
 use MyApp\SmsProviders\AcmeProvider;
 
 // Register the provider
@@ -245,7 +247,7 @@ ProviderFactory::registerProvider(AcmeProvider::class);
 $provider = ProviderFactory::create(new Uri("acmesms://your-api-token@default"));
 
 $response = $provider->send(
-    "+12221234567",
+    "+12129121234",
     (new Message("Hello from Acme SMS!"))->withSender("+12223217654")
 );
 ```
@@ -255,14 +257,14 @@ $response = $provider->send(
 You can also register your custom provider for automatic selection:
 
 ```php
+use ByJG\SmsClient\Message;
 use ByJG\SmsClient\Provider\ProviderFactory;
 use MyApp\SmsProviders\AcmeProvider;
 
 ProviderFactory::registerProvider(AcmeProvider::class);
 
-// Register for specific country codes (one call per prefix)
-ProviderFactory::registerServices("acmesms://your-api-token@default", "+44"); // UK
-ProviderFactory::registerServices("acmesms://your-api-token@default", "+49"); // Germany
+// Register for specific country codes: one prefix, or a list of them
+ProviderFactory::registerServices("acmesms://your-api-token@default", ["+44", "+49"]); // UK, Germany
 
 // Automatically uses your provider for UK/German numbers
 $response = ProviderFactory::createAndSend(
@@ -359,12 +361,14 @@ Then use it in your tests:
 
 ```php
 use Tests\Providers\AcmeProviderMock;
+use ByJG\SmsClient\Message;
 use ByJG\SmsClient\Provider\ProviderFactory;
+use ByJG\Util\Uri;
 
 ProviderFactory::registerProvider(AcmeProviderMock::class);
 
 $provider = ProviderFactory::create(new Uri("acmesms://test-token@default"));
-$response = $provider->send("+12221234567", new Message("Test"));
+$response = $provider->send("+12129121234", new Message("Test"));
 
 $this->assertTrue($response->isSent());
 ```

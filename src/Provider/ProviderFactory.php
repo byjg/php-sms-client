@@ -60,9 +60,13 @@ final class ProviderFactory
     }
 
     /**
+     * Use $connection for the phone numbers starting with the prefix (e.g. "+1"), or with any of a list of
+     * prefixes; with no prefix it is the default, used when no prefix matches.
+     *
+     * @param string|list<string>|null $validPrefixes
      * @throws ProtocolNotRegisteredException
      */
-    public static function registerServices(string|Uri $connection, string|null $validPrefixes = null): void
+    public static function registerServices(string|Uri $connection, string|array|null $validPrefixes = null): void
     {
         if ($connection instanceof Uri) {
             $uri = $connection;

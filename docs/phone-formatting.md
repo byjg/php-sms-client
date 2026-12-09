@@ -30,6 +30,20 @@ $normalized = $phone->hydrate(); // Returns: +12345678900
 $formatted = $phone->format(); // Returns: +1(234)567-8900
 ```
 
+## Reading a String in E.164 Form
+
+`Phone::fromString()` reads a number with a leading `+` and country code with the format of its country,
+among the bundled ones (US `+1`, Brazil `+55`), and a number without `+` with the format you give. A `+`
+number of another country throws `InvalidArgumentException`. The providers read a string number this way.
+
+```php
+use ByJG\SmsClient\Phone;
+use ByJG\SmsClient\PhoneFormat\USPhoneFormat;
+
+Phone::fromString("+5521987654321", new USPhoneFormat())->hydrate(); // +5521987654321 (Brazilian)
+Phone::fromString("2129121234", new USPhoneFormat())->hydrate();     // +12129121234 (the format given)
+```
+
 ## Phone Format Options
 
 ### With Country Code and Plus Prefix (Default)

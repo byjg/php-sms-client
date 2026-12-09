@@ -24,7 +24,7 @@ $provider = ProviderFactory::create(new Uri("twilio://$accountSid:$authToken@def
 
 // Send a message
 $response = $provider->send(
-    "+12221234567",
+    "+12129121234",
     (new Message("This is a test message"))->withSender("+12223217654")
 );
 
@@ -53,7 +53,7 @@ ProviderFactory::registerServices("twilio://accountId:authToken@default", "+1");
 
 // Send message - provider is selected automatically based on phone number
 $response = ProviderFactory::createAndSend(
-    "+12221234567",
+    "+12129121234",
     (new Message("This is a test message"))->withSender("+12223217654")
 );
 ```
@@ -61,7 +61,7 @@ $response = ProviderFactory::createAndSend(
 ## Sending in Parallel
 
 `sendAsync(string|Phone $to, Message $envelope)` returns a `ByJG\WebRequest\HttpPromise` (see
-[byjg/webrequest](https://github.com/byjg/php-webrequest/blob/master/docs/http-client-parallel.md)) fulfilled with
+[byjg/webrequest](https://opensource.byjg.com/docs/php/webrequest/http-client-parallel)) fulfilled with
 the `ReturnObject`, or rejected with the error: it does not throw. The HTTP providers (`byjg`, `twilio`,
 `twilio_verify`) send in parallel while the promises are awaited:
 
@@ -94,6 +94,7 @@ implements `send()` (e.g. `fakesender`, or a custom one) sends at once and retur
 You can register multiple providers for different countries:
 
 ```php
+use ByJG\SmsClient\Message;
 use ByJG\SmsClient\Provider\ProviderFactory;
 use ByJG\SmsClient\Provider\TwilioMessagingProvider;
 use ByJG\SmsClient\Provider\ByJGSmsProvider;
@@ -106,10 +107,10 @@ ProviderFactory::registerProvider(ByJGSmsProvider::class);
 ProviderFactory::registerServices("twilio://accountId:authToken@default", "+1");
 ProviderFactory::registerServices("byjg://username:password@default", "+55");
 
-// US number uses Twilio
+// US number uses Twilio (Twilio requires a sender)
 $response = ProviderFactory::createAndSend(
-    "+12221234567",
-    new Message("Hello from USA!")
+    "+12129121234",
+    (new Message("Hello from USA!"))->withSender("+12223217654")
 );
 
 // Brazilian number uses ByJG
@@ -134,7 +135,7 @@ $message->withSender("+12223217654");
 // Add custom properties
 $message->withProperty("custom_key", "custom_value");
 
-// Set multiple properties at once
+// Replace all the properties at once (custom_key above is removed)
 $message->withProperties([
     'key1' => 'value1',
     'key2' => 'value2'
@@ -144,7 +145,7 @@ $message->withProperties([
 $body = $message->getBody();
 $sender = $message->getSender();
 $properties = $message->getProperties();
-$customValue = $message->getProperty('custom_key', 'default_value');
+$value1 = $message->getProperty('key1', 'default_value');
 ```
 
 ## Message Creation Methods

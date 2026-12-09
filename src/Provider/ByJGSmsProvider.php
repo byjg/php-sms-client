@@ -55,7 +55,7 @@ class ByJGSmsProvider extends ProviderBase
     protected function sendRequestAsync(string|Phone $to, Message $envelope): HttpPromise
     {
         if (is_string($to)) {
-            $to = Phone::phone($to, new BrazilianPhoneFormat());
+            $to = Phone::fromString($to, new BrazilianPhoneFormat());
         }
 
         if (!($to->getPhoneFormat() instanceof BrazilianPhoneFormat)) {
