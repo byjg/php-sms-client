@@ -47,7 +47,7 @@ final class TwilioVerifyProvider extends ProviderBase
     {
         return HttpPromise::try(function () use ($to, $envelope) {
             if (is_string($to)) {
-                $to = Phone::phone($to, new USPhoneFormat());
+                $to = Phone::fromString($to, new USPhoneFormat());
             }
 
             if (empty($envelope->getBody())) {

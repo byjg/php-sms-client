@@ -16,8 +16,11 @@ interface ProviderInterface
     public static function schema(): array;
     public function setUp(Uri $uri): void;
     public function send(string|Phone $to, Message $envelope): ReturnObject;
+    public function sendAsync(string|Phone $to, Message $envelope): HttpPromise;
 }
 ```
+
+`ProviderBase` implements `sendAsync()` with `send()`, so a provider that extends it only needs `send()`.
 
 ## Built-in Providers
 
@@ -48,7 +51,7 @@ $provider = ProviderFactory::create(
 );
 
 $response = $provider->send(
-    "+12221234567",
+    "+12129121234",
     (new Message("Hello from Twilio!"))->withSender("+12223217654")
 );
 
@@ -85,7 +88,7 @@ $provider = ProviderFactory::create(
 );
 
 // Send OTP (empty body triggers OTP generation)
-$response = $provider->send("+12221234567", new Message(""));
+$response = $provider->send("+12129121234", new Message(""));
 
 if ($response->isSent()) {
     echo "OTP sent successfully!";
@@ -97,7 +100,7 @@ if ($response->isSent()) {
 ```php
 // Verify the OTP code received by user
 $response = $provider->send(
-    "+12221234567",
+    "+12129121234",
     new Message("123456") // The OTP code to verify
 );
 
@@ -119,8 +122,9 @@ byjg://username:password@default
 
 **Availability:**
 - Only available for Brazilian phone numbers (+55)
-- A string number is parsed with `BrazilianPhoneFormat`; a `Phone` object with any other format throws
-  `ByJG\WebRequest\Exception\MessageException`
+- A string number without `+` is parsed with `BrazilianPhoneFormat`; a string with `+` is parsed with the
+  format of its country code (see below). A number of another country (a `Phone` object with another format,
+  or a string such as `"+12129121234"`) throws `ByJG\WebRequest\Exception\MessageException`
 
 **Example:**
 
@@ -169,7 +173,7 @@ ProviderFactory::registerProvider(FakeProvider::class);
 $provider = ProviderFactory::create(new Uri("fakesender://"));
 
 $response = $provider->send(
-    "+12221234567",
+    "+12129121234",
     new Message("This message won't be sent")
 );
 
@@ -193,7 +197,10 @@ ProviderFactory::registerProvider(TwilioMessagingProvider::class);
 You can register services with country code prefixes for automatic provider selection:
 
 ```php
+use ByJG\SmsClient\Message;
+use ByJG\SmsClient\Provider\ByJGSmsProvider;
 use ByJG\SmsClient\Provider\ProviderFactory;
+use ByJG\SmsClient\Provider\TwilioMessagingProvider;
 
 // Register providers first
 ProviderFactory::registerProvider(TwilioMessagingProvider::class);
@@ -212,8 +219,8 @@ ProviderFactory::registerServices(
 
 // Now createAndSend() will automatically select the right provider
 $response = ProviderFactory::createAndSend(
-    "+12221234567",
-    new Message("Sent via Twilio")
+    "+12129121234",
+    (new Message("Sent via Twilio"))->withSender("+12223217654")
 );
 
 $response = ProviderFactory::createAndSend(
@@ -252,3 +259,10 @@ The raw message is provider-specific, such as:
 | Twilio Verify | `twilio_verify://` | Global | Yes | No |
 | ByJG SMS | `byjg://` | Brazil only | No | No |
 | Fake Sender | `fakesender://` | Testing only | No | No |
+
+A phone number given as a string in E.164 form (a leading `+` and the country code, e.g. `"+5521987654321"`)
+is read with the format of its country, US (`+1`) or Brazil (`+55`); a `+` number of any other country throws
+`InvalidArgumentException`: pass a `Phone` with your own format instead (see
+[Phone Formatting](phone-formatting.md)). A string without `+` is read as a number of the provider's country:
+the Twilio providers read the recipient as a US number (`USPhoneFormat`), `TwilioMessagingProvider` reads the
+sender with the recipient's format, and `ByJGSmsProvider` reads it as Brazilian.

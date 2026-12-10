@@ -29,7 +29,7 @@ route each message by the destination country:
 ProviderFactory::registerServices("twilio://accountId:authToken@default", "+1");
 ProviderFactory::registerServices("byjg://username:password@default", "+55");
 
-ProviderFactory::createAndSend("+12221234567", new Message("Hello USA!"));      // Twilio
+ProviderFactory::createAndSend("+12129121234", (new Message("Hello USA!"))->withSender("+12223217654"));  // Twilio
 ProviderFactory::createAndSend("+5521987654321", new Message("Olá Brasil!"));   // ByJG
 ```
 
@@ -63,7 +63,7 @@ $provider = ProviderFactory::create(new Uri("twilio://$accountSid:$authToken@def
 
 // Send message
 $response = $provider->send(
-    "+12221234567",
+    "+12129121234",
     (new Message("Hello World!"))->withSender("+12223217654")
 );
 
@@ -89,6 +89,11 @@ if ($response->isSent()) {
 | ByJG SMS | `byjg://username:password@default` | [ByJG](https://www.byjg.com.br/) | Brazil |
 | Fake Sender | `fakesender://` | Testing only | Testing |
 
+A phone number given as a string with `+` and the country code (`"+5521987654321"`) is read with the format
+of its country (US or Brazil). Without `+` it is read as a number of the provider's country (US for Twilio,
+Brazil for ByJG). For another country, pass a `Phone` with its format (see
+[Phone Formatting](docs/phone-formatting.md)).
+
 ## Multi-Provider Setup
 
 Route messages to different providers based on country codes:
@@ -107,8 +112,8 @@ ProviderFactory::registerProvider(ByJGSmsProvider::class);
 ProviderFactory::registerServices("twilio://accountId:authToken@default", "+1");
 ProviderFactory::registerServices("byjg://username:password@default", "+55");
 
-// Automatically routes to the right provider
-ProviderFactory::createAndSend("+12221234567", new Message("Hello USA!"));
+// Automatically routes to the right provider (Twilio requires a sender)
+ProviderFactory::createAndSend("+12129121234", (new Message("Hello USA!"))->withSender("+12223217654"));
 ProviderFactory::createAndSend("+5521987654321", new Message("Olá Brasil!"));
 ```
 

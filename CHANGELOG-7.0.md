@@ -1,8 +1,5 @@
 # Changelog - Version 7.0
 
-> **Status: in development.** This document tracks changes landing on the `7.0` branch.
-> Nothing here is released yet, and the contents may still change.
-
 ## Breaking Changes
 
 - `ProviderInterface` has a new method `sendAsync(string|Phone $to, Message $envelope): HttpPromise`. Providers that
@@ -21,6 +18,18 @@
   `sendHttpRequest()` is unchanged. See `docs/basic-usage.md` and
   `docs/custom-providers.md`.
 
+## Bug Fixes
+
+- A phone number given as a string was always read with the provider's country: `ByJGSmsProvider` read
+  `"+12129121234"` as a Brazilian number and sent the SMS to one, the Twilio providers could not send to a
+  `"+55..."` string, and `TwilioMessagingProvider` read a string sender with the recipient's country. A string
+  with a leading `+` (E.164) is now read with the format of its country code (US or Brazil), with the new
+  `Phone::fromString()`; a string without `+` is read as before. A `+` number that is not of the provider's
+  country makes `ByJGSmsProvider` throw `MessageException`, and a `+` number of a country with no bundled
+  format throws `InvalidArgumentException`.
+- `ProviderFactory::registerServices()` accepted only one prefix, although it registers every prefix of a
+  list: it now takes `string|array|null`, e.g. `registerServices($connection, ["+44", "+49"])`.
+
 ## Requirements
 
 - PHP 8.3, 8.4, 8.5 and 8.6 are now supported: `"php": ">=8.3 <8.7"`.
@@ -29,9 +38,6 @@
 ### ByJG dependencies
 
 - `byjg/webrequest` is now `^7.0`.
-
-While 7.0 is unreleased these resolve to `7.0.x-dev` from each component's
-`7.0` branch, via `minimum-stability: dev` with `prefer-stable: true`.
 
 ## Toolchain
 

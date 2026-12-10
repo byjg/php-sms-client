@@ -2,7 +2,9 @@
 
 namespace ByJG\SmsClient;
 
+use ByJG\SmsClient\PhoneFormat\BrazilianPhoneFormat;
 use ByJG\SmsClient\PhoneFormat\PhoneFormat;
+use ByJG\SmsClient\PhoneFormat\USPhoneFormat;
 use InvalidArgumentException;
 
 final class Phone
@@ -27,6 +29,28 @@ final class Phone
     public static function phone(string $number, PhoneFormat $phoneFormat): Phone
     {
         return new Phone($number, $phoneFormat);
+    }
+
+    /**
+     * A number in E.164 form (leading "+" and country code) is read with the format of its country
+     * among the bundled ones (US, Brazil); a number without "+" with $defaultFormat.
+     *
+     * @throws InvalidArgumentException When the "+" number's country has no bundled format
+     */
+    public static function fromString(string $number, PhoneFormat $defaultFormat): Phone
+    {
+        if (!str_starts_with(trim($number), '+')) {
+            return new Phone($number, $defaultFormat);
+        }
+
+        $digits = preg_replace('/[^0-9]/', '', $number) ?? '';
+        foreach ([new USPhoneFormat(), new BrazilianPhoneFormat()] as $phoneFormat) {
+            if (str_starts_with($digits, $phoneFormat->getCountryCode())) {
+                return new Phone($number, $phoneFormat);
+            }
+        }
+
+        throw new InvalidArgumentException('No phone format for the country code of ' . $number);
     }
 
     public function withCountryCode(): self

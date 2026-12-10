@@ -60,12 +60,12 @@ class TwilioMessagingProvider extends ProviderBase
         }
 
         if (is_string($to)) {
-            $to = Phone::phone($to, new USPhoneFormat());
+            $to = Phone::fromString($to, new USPhoneFormat());
         }
 
         $toStr = $to->withPlusPrefix()->withCountryCode()->hydrate();
         if (is_string($envelope->getSender())) {
-            $from = Phone::phone($envelope->getSender(), $to->getPhoneFormat());
+            $from = Phone::fromString($envelope->getSender(), $to->getPhoneFormat());
         } else {
             $from = $envelope->getSender();
         }
